@@ -11,7 +11,7 @@ Use the `gh` CLI. Follow these steps for every feature or fix:
 3. **Commit:** Commit only to that branch, in small commits with clear messages. Push the branch as you go.
 4. **Finish:** The feature is done when it meets the issue, the unit tests pass and the debug APK builds.
 5. **Pull request:** Only then open a pull request into `main`. Put `Closes #<issue-number>` in the description, with a short summary and how it was tested.
-6. **Stop:** Do not merge the pull request. I review and merge it.
+6. **Merge:** Stop after opening the pull request. Merge it only when I ask you to, using a merge commit.
 
 Never commit or push directly to `main`, and never force-push. The one exception is the first commit that sets up an empty repository.
 
