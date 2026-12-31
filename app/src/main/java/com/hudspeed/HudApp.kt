@@ -26,7 +26,7 @@ private const val REFRESH_MS = 250L
 private val LOCATION_PERMISSIONS = arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)
 
 @Composable
-fun HudApp(activity: Activity, preferences: SharedPreferences) {
+fun HudApp(activity: MainActivity, preferences: SharedPreferences) {
     val feed = remember { SensorFeed(activity) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var settings by remember { mutableStateOf(preferences.loadHudSettings()) }
@@ -65,6 +65,11 @@ fun HudApp(activity: Activity, preferences: SharedPreferences) {
         }
     }
 
+    fun changeSettings(newSettings: HudSettings) {
+        settings = newSettings
+        preferences.saveHudSettings(newSettings)
+    }
+
     HudScreen(
         readings = readings,
         settings = settings,
@@ -78,9 +83,11 @@ fun HudApp(activity: Activity, preferences: SharedPreferences) {
                 else -> permissionRequest.launch(LOCATION_PERMISSIONS)
             }
         },
-        onSettingsChange = {
-            settings = it
-            preferences.saveHudSettings(it)
+        onSettingsChange = ::changeSettings,
+        onWindshieldChange = { on ->
+            val lockedOrientation = if (on) landscapeLockFor(activity.displayRotation()) else null
+            activity.applyWindshieldMode(lockedOrientation)
+            changeSettings(settings.copy(lockedOrientation = lockedOrientation))
         },
     )
 }
