@@ -3,11 +3,15 @@ package com.hudspeed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
@@ -24,31 +28,48 @@ val HudGreen = Color(0xFF00FF00)
 private const val NO_READING = "--"
 
 @Composable
-fun HudScreen(readings: HudReadings, problem: LocationProblem?, permissionBlocked: Boolean, onFixProblem: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Color.Black).displayCutoutPadding().padding(16.dp)) {
-        if (problem == null) {
-            Readouts(readings)
-        } else {
-            ProblemMessage(problem, permissionBlocked, onFixProblem)
+fun HudScreen(
+    readings: HudReadings,
+    settings: HudSettings,
+    problem: LocationProblem?,
+    permissionBlocked: Boolean,
+    onFixProblem: () -> Unit,
+    onSettingsChange: (HudSettings) -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black).displayCutoutPadding()) {
+        val screenHeight = maxHeight
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            Box(Modifier.fillMaxWidth().height(screenHeight).padding(16.dp)) {
+                when {
+                    !settings.showSpeed && !settings.showElevation -> Unit
+                    problem != null -> ProblemMessage(problem, permissionBlocked, onFixProblem)
+                    else -> Readouts(readings, settings)
+                }
+            }
+            SettingsPanel(settings, onSettingsChange, Modifier.padding(horizontal = 32.dp, vertical = 16.dp))
         }
     }
 }
 
 @Composable
-private fun Readouts(readings: HudReadings) {
+private fun Readouts(readings: HudReadings, settings: HudSettings) {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Readout(
-            value = readings.speedMph?.toString() ?: NO_READING,
-            unit = stringResource(R.string.mph),
-            widestValue = "888",
-            modifier = Modifier.weight(0.64f).fillMaxWidth(),
-        )
-        Readout(
-            value = readings.elevationFeet?.toString() ?: NO_READING,
-            unit = stringResource(R.string.ft),
-            widestValue = "88888",
-            modifier = Modifier.weight(0.36f).fillMaxWidth(),
-        )
+        if (settings.showSpeed) {
+            Readout(
+                value = readings.speedMph?.toString() ?: NO_READING,
+                unit = stringResource(R.string.mph),
+                widestValue = "888",
+                modifier = Modifier.weight(0.64f).fillMaxWidth(),
+            )
+        }
+        if (settings.showElevation) {
+            Readout(
+                value = readings.elevationFeet?.toString() ?: NO_READING,
+                unit = stringResource(R.string.ft),
+                widestValue = "88888",
+                modifier = Modifier.weight(0.36f).fillMaxWidth(),
+            )
+        }
     }
 }
 

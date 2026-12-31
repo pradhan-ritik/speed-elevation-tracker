@@ -1,0 +1,53 @@
+package com.hudspeed
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@Composable
+fun SettingsPanel(settings: HudSettings, onChange: (HudSettings) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        SettingRow(R.string.show_speed, settings.showSpeed) { onChange(settings.copy(showSpeed = it)) }
+        SettingRow(R.string.show_elevation, settings.showElevation) { onChange(settings.copy(showElevation = it)) }
+    }
+}
+
+@Composable
+private fun SettingRow(@StringRes label: Int, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .toggleable(checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(vertical = 16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(label), color = HudGreen, fontSize = 24.sp)
+        Switch(checked = checked, onCheckedChange = null, colors = switchColors())
+    }
+}
+
+@Composable
+private fun switchColors() = SwitchDefaults.colors(
+    checkedThumbColor = Color.Black,
+    checkedTrackColor = HudGreen,
+    checkedBorderColor = HudGreen,
+    uncheckedThumbColor = HudGreen,
+    uncheckedTrackColor = Color.Black,
+    uncheckedBorderColor = HudGreen,
+)

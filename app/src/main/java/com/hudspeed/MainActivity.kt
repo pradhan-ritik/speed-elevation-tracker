@@ -14,7 +14,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        setContent { HudApp(this) }
+        val preferences = getSharedPreferences("settings", MODE_PRIVATE)
+        setContent { HudApp(this, preferences) }
     }
 
     // Dialogs and other apps can bring the system bars back.

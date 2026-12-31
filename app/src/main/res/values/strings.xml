@@ -8,4 +8,6 @@
     <string name="allow_location">Allow location</string>
     <string name="open_settings">Open settings</string>
     <string name="turn_on_location">Turn on location</string>
+    <string name="show_speed">Show speed</string>
+    <string name="show_elevation">Show elevation</string>
 </resources>
