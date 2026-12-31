@@ -20,10 +20,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun SettingsPanel(settings: HudSettings, onChange: (HudSettings) -> Unit, modifier: Modifier = Modifier) {
+fun SettingsPanel(
+    settings: HudSettings,
+    onChange: (HudSettings) -> Unit,
+    onWindshieldChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(modifier) {
         SettingRow(R.string.show_speed, settings.showSpeed) { onChange(settings.copy(showSpeed = it)) }
         SettingRow(R.string.show_elevation, settings.showElevation) { onChange(settings.copy(showElevation = it)) }
+        SettingRow(R.string.windshield_mode, settings.windshieldMode, onWindshieldChange)
     }
 }
 

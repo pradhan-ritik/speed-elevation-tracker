@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -35,6 +36,7 @@ fun HudScreen(
     permissionBlocked: Boolean,
     onFixProblem: () -> Unit,
     onSettingsChange: (HudSettings) -> Unit,
+    onWindshieldChange: (Boolean) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black).displayCutoutPadding()) {
         val screenHeight = maxHeight
@@ -46,14 +48,22 @@ fun HudScreen(
                     else -> Readouts(readings, settings)
                 }
             }
-            SettingsPanel(settings, onSettingsChange, Modifier.padding(horizontal = 32.dp, vertical = 16.dp))
+            SettingsPanel(
+                settings,
+                onSettingsChange,
+                onWindshieldChange,
+                Modifier.padding(horizontal = 32.dp, vertical = 16.dp),
+            )
         }
     }
 }
 
 @Composable
 private fun Readouts(readings: HudReadings, settings: HudSettings) {
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    Column(
+        Modifier.fillMaxSize().scale(scaleX = 1f, scaleY = if (settings.windshieldMode) -1f else 1f),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
         if (settings.showSpeed) {
             Readout(
                 value = readings.speedMph?.toString() ?: NO_READING,

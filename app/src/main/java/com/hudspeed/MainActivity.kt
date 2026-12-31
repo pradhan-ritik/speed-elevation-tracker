@@ -1,7 +1,12 @@
 package com.hudspeed
 
+import android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+import android.hardware.display.DisplayManager
 import android.os.Bundle
+import android.view.Display
 import android.view.WindowManager
+import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
+import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,6 +20,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val preferences = getSharedPreferences("settings", MODE_PRIVATE)
+        applyWindshieldMode(preferences.loadHudSettings().lockedOrientation)
         setContent { HudApp(this, preferences) }
     }
 
@@ -22,6 +28,17 @@ class MainActivity : ComponentActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideSystemBars()
+    }
+
+    fun displayRotation(): Int =
+        getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY).rotation
+
+    fun applyWindshieldMode(lockedOrientation: Int?) {
+        requestedOrientation = lockedOrientation ?: SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        window.attributes = window.attributes.apply {
+            screenBrightness =
+                if (lockedOrientation != null) BRIGHTNESS_OVERRIDE_FULL else BRIGHTNESS_OVERRIDE_NONE
+        }
     }
 
     private fun hideSystemBars() {
