@@ -4,6 +4,7 @@ import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.Manifest.permission.ACCESS_FINE_LOCATION
 import android.app.Activity
 import android.content.Intent
+import android.content.SharedPreferences
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -25,9 +26,10 @@ private const val REFRESH_MS = 250L
 private val LOCATION_PERMISSIONS = arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)
 
 @Composable
-fun HudApp(activity: Activity) {
+fun HudApp(activity: Activity, preferences: SharedPreferences) {
     val feed = remember { SensorFeed(activity) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var settings by remember { mutableStateOf(preferences.loadHudSettings()) }
     var readings by remember { mutableStateOf(HudReadings()) }
     var problem by remember { mutableStateOf(activity.currentLocationProblem()) }
     var canUseGps by remember { mutableStateOf(activity.hasPreciseLocation()) }
@@ -63,14 +65,24 @@ fun HudApp(activity: Activity) {
         }
     }
 
-    HudScreen(readings, problem, permissionBlocked, onFixProblem = {
-        when {
-            problem == LocationProblem.LOCATION_OFF ->
-                activity.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
-            permissionBlocked -> activity.openAppSettings()
-            else -> permissionRequest.launch(LOCATION_PERMISSIONS)
-        }
-    })
+    HudScreen(
+        readings = readings,
+        settings = settings,
+        problem = problem,
+        permissionBlocked = permissionBlocked,
+        onFixProblem = {
+            when {
+                problem == LocationProblem.LOCATION_OFF ->
+                    activity.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                permissionBlocked -> activity.openAppSettings()
+                else -> permissionRequest.launch(LOCATION_PERMISSIONS)
+            }
+        },
+        onSettingsChange = {
+            settings = it
+            preferences.saveHudSettings(it)
+        },
+    )
 }
 
 private fun Activity.openAppSettings() =
