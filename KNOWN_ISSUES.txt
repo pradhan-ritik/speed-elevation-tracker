@@ -1,0 +1,22 @@
+HUD Speed: known issues
+
+Found while using the app on a Pixel 10 Pro XL. It works well enough to use,
+but not everything has been tested.
+
+1. Speed is slightly delayed
+   Status: acceptable, no change planned.
+   Likely cause: GPS updates about once per second, and the app smooths the
+   speed lightly.
+
+2. Elevation is very bouncy
+   Status: to fix.
+   Idea: round to the nearest 10 or 100 ft.
+   Note: rounding alone can still flip between two values, such as 120 and 130,
+   when the elevation is near the midpoint. Changing the number only after a
+   clear move past the midpoint would prevent that.
+
+3. Slight extra reflection on the windshield
+   Status: not sure if this is fixable.
+   Likely cause: glass reflects from both its inner and outer surfaces, which
+   makes a faint second image. The app probably cannot remove this.
+   Idea: try a head-up display film on the windshield where the image appears.
