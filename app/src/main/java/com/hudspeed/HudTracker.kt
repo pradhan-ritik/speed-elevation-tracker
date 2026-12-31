@@ -1,0 +1,40 @@
+package com.hudspeed
+
+import kotlin.math.roundToInt
+
+const val STALE_AFTER_MS = 5000L
+
+data class HudReadings(val speedMph: Int? = null, val elevationFeet: Int? = null)
+
+/** All times are milliseconds on the same clock. */
+class HudTracker(hasBarometer: Boolean) {
+    private var speedFilter = SpeedFilter()
+    private val elevationFilter = ElevationFilter(hasBarometer)
+    private var speedMph = 0.0
+    private var speedTimeMs: Long? = null
+    private var altitudeTimeMs: Long? = null
+
+    fun onSpeed(metersPerSecond: Double, timeMs: Long) {
+        if (!isFresh(speedTimeMs, timeMs)) speedFilter = SpeedFilter()
+        speedMph = speedFilter.update(metersPerSecondToMph(metersPerSecond))
+        speedTimeMs = timeMs
+    }
+
+    fun onNmea(sentence: String, timeMs: Long) {
+        val altitude = parseGgaAltitude(sentence) ?: return
+        elevationFilter.onGpsAltitude(altitude)
+        altitudeTimeMs = timeMs
+    }
+
+    fun onPressure(pressureHpa: Double, timeMs: Long) = elevationFilter.onPressure(pressureHpa, timeMs)
+
+    fun readings(nowMs: Long) = HudReadings(
+        speedMph = speedMph.roundToInt().takeIf { isFresh(speedTimeMs, nowMs) },
+        elevationFeet = elevationFilter.meters
+            ?.takeIf { isFresh(altitudeTimeMs, nowMs) }
+            ?.let { metersToFeet(it).roundToInt() },
+    )
+}
+
+private fun isFresh(timeMs: Long?, nowMs: Long): Boolean =
+    timeMs != null && nowMs - timeMs <= STALE_AFTER_MS
