@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">HUD Speed</string>
+    <string name="mph">mph</string>
+    <string name="ft">ft</string>
+    <string name="permission_denied">Location permission is needed</string>
+    <string name="approximate_only">Precise location is needed</string>
+    <string name="location_off">Location is turned off</string>
+    <string name="allow_location">Allow location</string>
+    <string name="open_settings">Open settings</string>
+    <string name="turn_on_location">Turn on location</string>
 </resources>
