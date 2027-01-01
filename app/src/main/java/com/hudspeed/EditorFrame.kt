@@ -49,12 +49,16 @@ fun EditorFrame(
 
 @Composable
 fun EditorButton(text: String, description: String = text, onClick: () -> Unit) {
+    val vibrate = tapFeedback()
     Box(
         Modifier
             .fillMaxWidth()
             .height(64.dp)
             .border(2.dp, HudGreen)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(role = Role.Button) {
+                vibrate()
+                onClick()
+            }
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {

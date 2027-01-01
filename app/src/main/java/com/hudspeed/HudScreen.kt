@@ -107,6 +107,7 @@ private fun ProblemMessage(problem: LocationProblem, permissionBlocked: Boolean,
         permissionBlocked -> R.string.open_settings
         else -> R.string.allow_location
     }
+    val vibrate = tapFeedback()
     Column(
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
@@ -114,7 +115,10 @@ private fun ProblemMessage(problem: LocationProblem, permissionBlocked: Boolean,
     ) {
         Text(stringResource(message), color = HudGreen, fontSize = 28.sp, textAlign = TextAlign.Center)
         Button(
-            onClick = onFix,
+            onClick = {
+                vibrate()
+                onFix()
+            },
             colors = ButtonDefaults.buttonColors(containerColor = HudGreen, contentColor = Color.Black),
         ) {
             Text(stringResource(button), fontSize = 20.sp)
