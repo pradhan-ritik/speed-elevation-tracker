@@ -10,6 +10,7 @@ private const val SHOW_TIME = "show_time"
 private const val METRIC_UNITS = "metric_units"
 private const val MILITARY_TIME = "military_time"
 private const val LOCKED_ORIENTATION = "locked_orientation"
+private const val WINDSHIELD_BRIGHTNESS = "windshield_brightness"
 private const val LAYOUT_PREFIX = "layout_"
 
 data class HudSettings(
@@ -20,6 +21,8 @@ data class HudSettings(
     val militaryTime: Boolean = false,
     /** The landscape direction held by windshield mode, or null when the mode is off. */
     val lockedOrientation: Int? = null,
+    /** Percent of full brightness, used only in windshield mode. */
+    val windshieldBrightness: Int = FULL_BRIGHTNESS,
     /** The driver's saved positions, or empty to lay the items out automatically. */
     val layout: Map<HudItem, Placement> = emptyMap(),
 ) {
@@ -47,6 +50,7 @@ fun SharedPreferences.loadHudSettings(): HudSettings {
         metricUnits = getBoolean(METRIC_UNITS, defaults.metricUnits),
         militaryTime = getBoolean(MILITARY_TIME, defaults.militaryTime),
         lockedOrientation = if (contains(LOCKED_ORIENTATION)) getInt(LOCKED_ORIENTATION, 0) else null,
+        windshieldBrightness = getInt(WINDSHIELD_BRIGHTNESS, defaults.windshieldBrightness),
         layout = HudItem.entries.mapNotNull { item ->
             getString(layoutKey(item), null)?.let(::decodePlacement)?.let { item to it }
         }.toMap(),
@@ -64,6 +68,7 @@ fun SharedPreferences.saveHudSettings(settings: HudSettings) = edit {
     } else {
         putInt(LOCKED_ORIENTATION, settings.lockedOrientation)
     }
+    putInt(WINDSHIELD_BRIGHTNESS, settings.windshieldBrightness)
     HudItem.entries.forEach { putString(layoutKey(it), settings.layout[it]?.encode()) }
 }
 

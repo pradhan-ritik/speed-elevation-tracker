@@ -19,6 +19,9 @@
     <string name="military_time">Military time</string>
     <string name="windshield_mode">Windshield mode</string>
     <string name="edit_positions">Edit positions</string>
+    <string name="adjust_brightness">Adjust brightness</string>
+    <string name="brighter">Brighter</string>
+    <string name="dimmer">Dimmer</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
     <string name="reset">Reset</string>

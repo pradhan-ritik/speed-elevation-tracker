@@ -27,6 +27,7 @@ fun SettingsPanel(
     onChange: (HudSettings) -> Unit,
     onWindshieldChange: (Boolean) -> Unit,
     onEditPositions: () -> Unit,
+    onAdjustBrightness: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
@@ -36,13 +37,26 @@ fun SettingsPanel(
         SettingRow(R.string.metric_units, settings.metricUnits) { onChange(settings.copy(metricUnits = it)) }
         SettingRow(R.string.military_time, settings.militaryTime) { onChange(settings.copy(militaryTime = it)) }
         SettingRow(R.string.windshield_mode, settings.windshieldMode, onWindshieldChange)
-        Button(
-            onClick = onEditPositions,
-            modifier = Modifier.padding(vertical = 16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = HudGreen, contentColor = Color.Black),
-        ) {
-            Text(stringResource(R.string.edit_positions), fontSize = 20.sp)
+        Row(Modifier.padding(vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            PanelButton(R.string.edit_positions, onClick = onEditPositions)
+            PanelButton(R.string.adjust_brightness, enabled = settings.windshieldMode, onClick = onAdjustBrightness)
         }
+    }
+}
+
+@Composable
+private fun PanelButton(@StringRes label: Int, enabled: Boolean = true, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = HudGreen,
+            contentColor = Color.Black,
+            disabledContainerColor = HudGreen.copy(alpha = 0.3f),
+            disabledContentColor = Color.Black,
+        ),
+    ) {
+        Text(stringResource(label), fontSize = 20.sp)
     }
 }
 
