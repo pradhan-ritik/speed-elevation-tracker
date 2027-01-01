@@ -1,6 +1,6 @@
 package com.hudspeed
 
-private const val MIN_SPEED_MPH = 0.5
+private const val MIN_SPEED_MPH = 1.0
 private const val NEWEST_WEIGHT = 0.75
 
 class SpeedFilter {
