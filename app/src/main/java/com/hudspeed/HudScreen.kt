@@ -16,6 +16,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -27,7 +31,6 @@ import androidx.compose.ui.unit.sp
 import java.time.LocalTime
 
 val HudGreen = Color(0xFF00FF00)
-private const val NO_READING = "--"
 
 @Composable
 fun HudScreen(
@@ -40,8 +43,23 @@ fun HudScreen(
     onSettingsChange: (HudSettings) -> Unit,
     onWindshieldChange: (Boolean) -> Unit,
 ) {
+    var editing by remember { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black).displayCutoutPadding()) {
         val screenHeight = maxHeight
+        if (editing) {
+            LayoutEditor(
+                readings = readings,
+                time = time,
+                settings = settings,
+                onSave = {
+                    onSettingsChange(it)
+                    editing = false
+                },
+                onCancel = { editing = false },
+                modifier = Modifier.fillMaxSize().padding(16.dp),
+            )
+            return@BoxWithConstraints
+        }
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Box(Modifier.fillMaxWidth().height(screenHeight).padding(16.dp)) {
                 val needsLocation = settings.showSpeed || settings.showElevation
@@ -55,6 +73,7 @@ fun HudScreen(
                 settings,
                 onSettingsChange,
                 onWindshieldChange,
+                onEditPositions = { editing = true },
                 Modifier.padding(horizontal = 32.dp, vertical = 16.dp),
             )
         }
@@ -63,48 +82,14 @@ fun HudScreen(
 
 @Composable
 private fun Readouts(readings: HudReadings, time: LocalTime, settings: HudSettings) {
-    Column(
-        Modifier.fillMaxSize().scale(scaleX = 1f, scaleY = if (settings.windshieldMode) -1f else 1f),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        if (settings.showSpeed) {
-            ReadoutRow(
-                listOf(speedReadout(readings, settings.metricUnits)),
-                Modifier.weight(0.64f).fillMaxWidth(),
-            )
-        }
-        if (settings.showTime || settings.showElevation) {
-            ReadoutRow(
-                listOfNotNull(
-                    if (settings.showTime) timeReadout(time, settings.militaryTime) else null,
-                    if (settings.showElevation) elevationReadout(readings, settings.metricUnits) else null,
-                ),
-                Modifier.weight(0.36f).fillMaxWidth(),
-            )
+    BoxWithConstraints(Modifier.scale(scaleX = 1f, scaleY = if (settings.windshieldMode) -1f else 1f)) {
+        val readouts = hudReadouts(readings, time, settings)
+        val ratios = readouts.ratios(screenShape = maxWidth / maxHeight)
+        HudItems(settings.placements(ratios), ratios, Modifier.fillMaxSize()) { item, modifier ->
+            ReadoutText(readouts.getValue(item), modifier)
         }
     }
 }
-
-@Composable
-private fun speedReadout(readings: HudReadings, metric: Boolean) = Readout(
-    value = readings.displaySpeed(metric)?.toString() ?: NO_READING,
-    unit = stringResource(if (metric) R.string.kmh else R.string.mph),
-    widestValue = "888",
-)
-
-@Composable
-private fun elevationReadout(readings: HudReadings, metric: Boolean) = Readout(
-    value = readings.displayElevation(metric)?.toString() ?: NO_READING,
-    unit = stringResource(if (metric) R.string.m else R.string.ft),
-    widestValue = "88888",
-)
-
-@Composable
-private fun timeReadout(time: LocalTime, military: Boolean) = Readout(
-    value = formatTime(time, military),
-    unit = if (military) "" else stringResource(if (isMorning(time)) R.string.am else R.string.pm),
-    widestValue = "88:88",
-)
 
 @Composable
 private fun ProblemMessage(problem: LocationProblem, permissionBlocked: Boolean, onFix: () -> Unit) {

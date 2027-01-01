@@ -2,6 +2,7 @@ package com.hudspeed
 
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import java.util.Locale
 
 private const val SHOW_SPEED = "show_speed"
 private const val SHOW_ELEVATION = "show_elevation"
@@ -9,6 +10,7 @@ private const val SHOW_TIME = "show_time"
 private const val METRIC_UNITS = "metric_units"
 private const val MILITARY_TIME = "military_time"
 private const val LOCKED_ORIENTATION = "locked_orientation"
+private const val LAYOUT_PREFIX = "layout_"
 
 data class HudSettings(
     val showSpeed: Boolean = true,
@@ -18,8 +20,22 @@ data class HudSettings(
     val militaryTime: Boolean = false,
     /** The landscape direction held by windshield mode, or null when the mode is off. */
     val lockedOrientation: Int? = null,
+    /** The driver's saved positions, or empty to lay the items out automatically. */
+    val layout: Map<HudItem, Placement> = emptyMap(),
 ) {
     val windshieldMode: Boolean get() = lockedOrientation != null
+
+    fun isShown(item: HudItem): Boolean = when (item) {
+        HudItem.SPEED -> showSpeed
+        HudItem.TIME -> showTime
+        HudItem.ELEVATION -> showElevation
+    }
+
+    fun hide(item: HudItem): HudSettings = when (item) {
+        HudItem.SPEED -> copy(showSpeed = false)
+        HudItem.TIME -> copy(showTime = false)
+        HudItem.ELEVATION -> copy(showElevation = false)
+    }
 }
 
 fun SharedPreferences.loadHudSettings(): HudSettings {
@@ -31,6 +47,9 @@ fun SharedPreferences.loadHudSettings(): HudSettings {
         metricUnits = getBoolean(METRIC_UNITS, defaults.metricUnits),
         militaryTime = getBoolean(MILITARY_TIME, defaults.militaryTime),
         lockedOrientation = if (contains(LOCKED_ORIENTATION)) getInt(LOCKED_ORIENTATION, 0) else null,
+        layout = HudItem.entries.mapNotNull { item ->
+            getString(layoutKey(item), null)?.let(::decodePlacement)?.let { item to it }
+        }.toMap(),
     )
 }
 
@@ -45,4 +64,7 @@ fun SharedPreferences.saveHudSettings(settings: HudSettings) = edit {
     } else {
         putInt(LOCKED_ORIENTATION, settings.lockedOrientation)
     }
+    HudItem.entries.forEach { putString(layoutKey(it), settings.layout[it]?.encode()) }
 }
+
+private fun layoutKey(item: HudItem) = LAYOUT_PREFIX + item.name.lowercase(Locale.ROOT)
