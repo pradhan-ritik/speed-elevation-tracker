@@ -1,12 +1,13 @@
 package com.hudspeed
 
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 const val STALE_AFTER_MS = 5000L
 
 data class HudReadings(val speedMph: Double? = null, val elevationMeters: Double? = null) {
     fun displaySpeed(metric: Boolean): Int? =
-        speedMph?.let { if (metric) mphToKmh(it) else it }?.roundToInt()
+        speedMph?.let { ceil(if (metric) mphToKmh(it) else it).toInt() }
 
     fun displayElevation(metric: Boolean): Int? =
         elevationMeters?.let { if (metric) it else metersToFeet(it) }?.roundToInt()
