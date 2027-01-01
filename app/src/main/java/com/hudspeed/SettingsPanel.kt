@@ -46,8 +46,12 @@ fun SettingsPanel(
 
 @Composable
 private fun PanelButton(@StringRes label: Int, enabled: Boolean = true, onClick: () -> Unit) {
+    val vibrate = tapFeedback()
     Button(
-        onClick = onClick,
+        onClick = {
+            vibrate()
+            onClick()
+        },
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(
             containerColor = HudGreen,
@@ -62,10 +66,14 @@ private fun PanelButton(@StringRes label: Int, enabled: Boolean = true, onClick:
 
 @Composable
 private fun SettingRow(@StringRes label: Int, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val vibrate = tapFeedback()
     Row(
         Modifier
             .fillMaxWidth()
-            .toggleable(checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .toggleable(checked, role = Role.Switch) {
+                vibrate()
+                onCheckedChange(it)
+            }
             .padding(vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
