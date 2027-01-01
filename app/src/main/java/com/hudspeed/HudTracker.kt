@@ -4,7 +4,13 @@ import kotlin.math.roundToInt
 
 const val STALE_AFTER_MS = 5000L
 
-data class HudReadings(val speedMph: Int? = null, val elevationFeet: Int? = null)
+data class HudReadings(val speedMph: Double? = null, val elevationMeters: Double? = null) {
+    fun displaySpeed(metric: Boolean): Int? =
+        speedMph?.let { if (metric) mphToKmh(it) else it }?.roundToInt()
+
+    fun displayElevation(metric: Boolean): Int? =
+        elevationMeters?.let { if (metric) it else metersToFeet(it) }?.roundToInt()
+}
 
 /** All times are milliseconds on the same clock. */
 class HudTracker(hasBarometer: Boolean) {
@@ -29,10 +35,8 @@ class HudTracker(hasBarometer: Boolean) {
     fun onPressure(pressureHpa: Double, timeMs: Long) = elevationFilter.onPressure(pressureHpa, timeMs)
 
     fun readings(nowMs: Long) = HudReadings(
-        speedMph = speedMph.roundToInt().takeIf { isFresh(speedTimeMs, nowMs) },
-        elevationFeet = elevationFilter.meters
-            ?.takeIf { isFresh(altitudeTimeMs, nowMs) }
-            ?.let { metersToFeet(it).roundToInt() },
+        speedMph = speedMph.takeIf { isFresh(speedTimeMs, nowMs) },
+        elevationMeters = elevationFilter.meters.takeIf { isFresh(altitudeTimeMs, nowMs) },
     )
 }
 

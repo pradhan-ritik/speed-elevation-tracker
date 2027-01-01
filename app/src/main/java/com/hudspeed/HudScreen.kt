@@ -66,16 +66,16 @@ private fun Readouts(readings: HudReadings, settings: HudSettings) {
     ) {
         if (settings.showSpeed) {
             Readout(
-                value = readings.speedMph?.toString() ?: NO_READING,
-                unit = stringResource(R.string.mph),
+                value = readings.displaySpeed(settings.metricUnits)?.toString() ?: NO_READING,
+                unit = stringResource(if (settings.metricUnits) R.string.kmh else R.string.mph),
                 widestValue = "888",
                 modifier = Modifier.weight(0.64f).fillMaxWidth(),
             )
         }
         if (settings.showElevation) {
             Readout(
-                value = readings.elevationFeet?.toString() ?: NO_READING,
-                unit = stringResource(R.string.ft),
+                value = readings.displayElevation(settings.metricUnits)?.toString() ?: NO_READING,
+                unit = stringResource(if (settings.metricUnits) R.string.m else R.string.ft),
                 widestValue = "88888",
                 modifier = Modifier.weight(0.36f).fillMaxWidth(),
             )
