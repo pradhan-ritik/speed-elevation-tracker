@@ -54,6 +54,7 @@ fun BrightnessEditor(
                 EditorButton("\u25BC", stringResource(R.string.dimmer)) {
                     changeTo(dimmer(draft.windshieldBrightness))
                 }
+                EditorButton(stringResource(R.string.reset)) { changeTo(FULL_BRIGHTNESS) }
             },
         ) { screenModifier -> Readouts(readings, time, settings, screenModifier) }
     }
