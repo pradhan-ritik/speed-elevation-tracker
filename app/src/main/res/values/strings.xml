@@ -18,4 +18,9 @@
     <string name="metric_units">Metric units</string>
     <string name="military_time">Military time</string>
     <string name="windshield_mode">Windshield mode</string>
+    <string name="edit_positions">Edit positions</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="reset">Reset</string>
+    <string name="hide">Hide</string>
 </resources>

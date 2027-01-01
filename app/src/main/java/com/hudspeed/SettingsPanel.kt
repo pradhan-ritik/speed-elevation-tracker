@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -24,6 +26,7 @@ fun SettingsPanel(
     settings: HudSettings,
     onChange: (HudSettings) -> Unit,
     onWindshieldChange: (Boolean) -> Unit,
+    onEditPositions: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
@@ -33,6 +36,13 @@ fun SettingsPanel(
         SettingRow(R.string.metric_units, settings.metricUnits) { onChange(settings.copy(metricUnits = it)) }
         SettingRow(R.string.military_time, settings.militaryTime) { onChange(settings.copy(militaryTime = it)) }
         SettingRow(R.string.windshield_mode, settings.windshieldMode, onWindshieldChange)
+        Button(
+            onClick = onEditPositions,
+            modifier = Modifier.padding(vertical = 16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = HudGreen, contentColor = Color.Black),
+        ) {
+            Text(stringResource(R.string.edit_positions), fontSize = 20.sp)
+        }
     }
 }
 
