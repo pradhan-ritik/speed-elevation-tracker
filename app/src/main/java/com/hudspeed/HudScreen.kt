@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.time.LocalTime
 
 val HudGreen = Color(0xFF00FF00)
 private const val NO_READING = "--"
@@ -31,6 +32,7 @@ private const val NO_READING = "--"
 @Composable
 fun HudScreen(
     readings: HudReadings,
+    time: LocalTime,
     settings: HudSettings,
     problem: LocationProblem?,
     permissionBlocked: Boolean,
@@ -42,10 +44,11 @@ fun HudScreen(
         val screenHeight = maxHeight
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Box(Modifier.fillMaxWidth().height(screenHeight).padding(16.dp)) {
-                when {
-                    !settings.showSpeed && !settings.showElevation -> Unit
-                    problem != null -> ProblemMessage(problem, permissionBlocked, onFixProblem)
-                    else -> Readouts(readings, settings)
+                val needsLocation = settings.showSpeed || settings.showElevation
+                if (problem != null && needsLocation) {
+                    ProblemMessage(problem, permissionBlocked, onFixProblem)
+                } else {
+                    Readouts(readings, time, settings)
                 }
             }
             SettingsPanel(
@@ -59,29 +62,47 @@ fun HudScreen(
 }
 
 @Composable
-private fun Readouts(readings: HudReadings, settings: HudSettings) {
+private fun Readouts(readings: HudReadings, time: LocalTime, settings: HudSettings) {
     Column(
         Modifier.fillMaxSize().scale(scaleX = 1f, scaleY = if (settings.windshieldMode) -1f else 1f),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         if (settings.showSpeed) {
-            Readout(
-                value = readings.displaySpeed(settings.metricUnits)?.toString() ?: NO_READING,
-                unit = stringResource(if (settings.metricUnits) R.string.kmh else R.string.mph),
-                widestValue = "888",
-                modifier = Modifier.weight(0.64f).fillMaxWidth(),
+            ReadoutRow(
+                listOf(speedReadout(readings, settings.metricUnits)),
+                Modifier.weight(0.64f).fillMaxWidth(),
             )
         }
-        if (settings.showElevation) {
-            Readout(
-                value = readings.displayElevation(settings.metricUnits)?.toString() ?: NO_READING,
-                unit = stringResource(if (settings.metricUnits) R.string.m else R.string.ft),
-                widestValue = "88888",
-                modifier = Modifier.weight(0.36f).fillMaxWidth(),
-            )
-        }
+        ReadoutRow(
+            listOfNotNull(
+                timeReadout(time, settings.militaryTime),
+                if (settings.showElevation) elevationReadout(readings, settings.metricUnits) else null,
+            ),
+            Modifier.weight(0.36f).fillMaxWidth(),
+        )
     }
 }
+
+@Composable
+private fun speedReadout(readings: HudReadings, metric: Boolean) = Readout(
+    value = readings.displaySpeed(metric)?.toString() ?: NO_READING,
+    unit = stringResource(if (metric) R.string.kmh else R.string.mph),
+    widestValue = "888",
+)
+
+@Composable
+private fun elevationReadout(readings: HudReadings, metric: Boolean) = Readout(
+    value = readings.displayElevation(metric)?.toString() ?: NO_READING,
+    unit = stringResource(if (metric) R.string.m else R.string.ft),
+    widestValue = "88888",
+)
+
+@Composable
+private fun timeReadout(time: LocalTime, military: Boolean) = Readout(
+    value = formatTime(time, military),
+    unit = if (military) "" else stringResource(if (isMorning(time)) R.string.am else R.string.pm),
+    widestValue = "88:88",
+)
 
 @Composable
 private fun ProblemMessage(problem: LocationProblem, permissionBlocked: Boolean, onFix: () -> Unit) {

@@ -20,6 +20,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import java.time.LocalTime
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.delay
 
 private const val REFRESH_MS = 250L
@@ -31,6 +33,7 @@ fun HudApp(activity: MainActivity, preferences: SharedPreferences) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var settings by remember { mutableStateOf(preferences.loadHudSettings()) }
     var readings by remember { mutableStateOf(HudReadings()) }
+    var time by remember { mutableStateOf(currentMinute()) }
     var problem by remember { mutableStateOf(activity.currentLocationProblem()) }
     var canUseGps by remember { mutableStateOf(activity.hasPreciseLocation()) }
     var permissionBlocked by rememberSaveable { mutableStateOf(false) }
@@ -60,6 +63,7 @@ fun HudApp(activity: MainActivity, preferences: SharedPreferences) {
                 canUseGps = activity.hasPreciseLocation()
                 problem = activity.currentLocationProblem()
                 readings = feed.readings()
+                time = currentMinute()
                 delay(REFRESH_MS)
             }
         }
@@ -72,6 +76,7 @@ fun HudApp(activity: MainActivity, preferences: SharedPreferences) {
 
     HudScreen(
         readings = readings,
+        time = time,
         settings = settings,
         problem = problem,
         permissionBlocked = permissionBlocked,
@@ -91,6 +96,8 @@ fun HudApp(activity: MainActivity, preferences: SharedPreferences) {
         },
     )
 }
+
+private fun currentMinute(): LocalTime = LocalTime.now().truncatedTo(ChronoUnit.MINUTES)
 
 private fun Activity.openAppSettings() =
     startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
