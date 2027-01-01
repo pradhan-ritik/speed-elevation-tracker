@@ -32,6 +32,8 @@ import java.time.LocalTime
 
 val HudGreen = Color(0xFF00FF00)
 
+private enum class Editor { POSITIONS, BRIGHTNESS }
+
 @Composable
 fun HudScreen(
     readings: HudReadings,
@@ -41,25 +43,26 @@ fun HudScreen(
     permissionBlocked: Boolean,
     onFixProblem: () -> Unit,
     onSettingsChange: (HudSettings) -> Unit,
+    onSettingsPreview: (HudSettings) -> Unit,
     onWindshieldChange: (Boolean) -> Unit,
 ) {
-    var editing by remember { mutableStateOf(false) }
+    var editor by remember { mutableStateOf<Editor?>(null) }
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black).displayCutoutPadding()) {
         val screenHeight = maxHeight
-        if (editing) {
-            LayoutEditor(
-                readings = readings,
-                time = time,
-                settings = settings,
-                onSave = {
-                    onSettingsChange(it)
-                    editing = false
-                },
-                onCancel = { editing = false },
-                modifier = Modifier.fillMaxSize().padding(16.dp),
-            )
-            return@BoxWithConstraints
+        val editorModifier = Modifier.fillMaxSize().padding(16.dp)
+        val save = { newSettings: HudSettings ->
+            onSettingsChange(newSettings)
+            editor = null
         }
+        val cancel = { editor = null }
+        when (editor) {
+            Editor.POSITIONS -> LayoutEditor(readings, time, settings, save, cancel, editorModifier)
+            Editor.BRIGHTNESS ->
+                BrightnessEditor(readings, time, settings, onSettingsPreview, save, cancel, editorModifier)
+            null -> Unit
+        }
+        if (editor != null) return@BoxWithConstraints
+
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Box(Modifier.fillMaxWidth().height(screenHeight).padding(16.dp)) {
                 val needsLocation = settings.showSpeed || settings.showElevation
@@ -73,7 +76,8 @@ fun HudScreen(
                 settings,
                 onSettingsChange,
                 onWindshieldChange,
-                onEditPositions = { editing = true },
+                onEditPositions = { editor = Editor.POSITIONS },
+                onAdjustBrightness = { editor = Editor.BRIGHTNESS },
                 Modifier.padding(horizontal = 32.dp, vertical = 16.dp),
             )
         }
@@ -81,12 +85,12 @@ fun HudScreen(
 }
 
 @Composable
-private fun Readouts(readings: HudReadings, time: LocalTime, settings: HudSettings) {
-    BoxWithConstraints(Modifier.scale(scaleX = 1f, scaleY = if (settings.windshieldMode) -1f else 1f)) {
+fun Readouts(readings: HudReadings, time: LocalTime, settings: HudSettings, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier.scale(scaleX = 1f, scaleY = if (settings.windshieldMode) -1f else 1f)) {
         val readouts = hudReadouts(readings, time, settings)
         val ratios = readouts.ratios(screenShape = maxWidth / maxHeight)
-        HudItems(settings.placements(ratios), ratios, Modifier.fillMaxSize()) { item, modifier ->
-            ReadoutText(readouts.getValue(item), modifier)
+        HudItems(settings.placements(ratios), ratios, Modifier.fillMaxSize()) { item, itemModifier ->
+            ReadoutText(readouts.getValue(item), itemModifier)
         }
     }
 }

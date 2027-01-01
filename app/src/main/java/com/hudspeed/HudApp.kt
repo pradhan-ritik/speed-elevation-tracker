@@ -71,6 +71,7 @@ fun HudApp(activity: MainActivity, preferences: SharedPreferences) {
 
     fun changeSettings(newSettings: HudSettings) {
         settings = newSettings
+        activity.applyWindshieldMode(newSettings)
         preferences.saveHudSettings(newSettings)
     }
 
@@ -89,9 +90,9 @@ fun HudApp(activity: MainActivity, preferences: SharedPreferences) {
             }
         },
         onSettingsChange = ::changeSettings,
+        onSettingsPreview = activity::applyWindshieldMode,
         onWindshieldChange = { on ->
             val lockedOrientation = if (on) landscapeLockFor(activity.displayRotation()) else null
-            activity.applyWindshieldMode(lockedOrientation)
             changeSettings(settings.copy(lockedOrientation = lockedOrientation))
         },
     )

@@ -5,7 +5,6 @@ import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.view.Display
 import android.view.WindowManager
-import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
 import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -20,7 +19,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val preferences = getSharedPreferences("settings", MODE_PRIVATE)
-        applyWindshieldMode(preferences.loadHudSettings().lockedOrientation)
+        applyWindshieldMode(preferences.loadHudSettings())
         setContent { HudApp(this, preferences) }
     }
 
@@ -33,11 +32,15 @@ class MainActivity : ComponentActivity() {
     fun displayRotation(): Int =
         getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY).rotation
 
-    fun applyWindshieldMode(lockedOrientation: Int?) {
-        requestedOrientation = lockedOrientation ?: SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+    fun applyWindshieldMode(settings: HudSettings) {
+        requestedOrientation = settings.lockedOrientation ?: SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         window.attributes = window.attributes.apply {
             screenBrightness =
-                if (lockedOrientation != null) BRIGHTNESS_OVERRIDE_FULL else BRIGHTNESS_OVERRIDE_NONE
+                if (settings.windshieldMode) {
+                    screenBrightness(settings.windshieldBrightness)
+                } else {
+                    BRIGHTNESS_OVERRIDE_NONE
+                }
         }
     }
 
