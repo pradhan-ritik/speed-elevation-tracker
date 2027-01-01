@@ -18,6 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -30,17 +33,35 @@ fun SettingsPanel(
     onAdjustBrightness: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier) {
-        SettingRow(R.string.show_speed, settings.showSpeed) { onChange(settings.copy(showSpeed = it)) }
-        SettingRow(R.string.show_elevation, settings.showElevation) { onChange(settings.copy(showElevation = it)) }
-        SettingRow(R.string.show_time, settings.showTime) { onChange(settings.copy(showTime = it)) }
-        SettingRow(R.string.metric_units, settings.metricUnits) { onChange(settings.copy(metricUnits = it)) }
-        SettingRow(R.string.military_time, settings.militaryTime) { onChange(settings.copy(militaryTime = it)) }
-        SettingRow(R.string.windshield_mode, settings.windshieldMode, onWindshieldChange)
-        Row(Modifier.padding(vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(32.dp)) {
+        Category(R.string.display) {
+            SettingRow(R.string.show_speed, settings.showSpeed) { onChange(settings.copy(showSpeed = it)) }
+            SettingRow(R.string.show_elevation, settings.showElevation) { onChange(settings.copy(showElevation = it)) }
+            SettingRow(R.string.show_time, settings.showTime) { onChange(settings.copy(showTime = it)) }
             PanelButton(R.string.edit_positions, onClick = onEditPositions)
+        }
+        Category(R.string.units) {
+            SettingRow(R.string.metric_units, settings.metricUnits) { onChange(settings.copy(metricUnits = it)) }
+            SettingRow(R.string.military_time, settings.militaryTime) { onChange(settings.copy(militaryTime = it)) }
+        }
+        Category(R.string.windshield) {
+            SettingRow(R.string.windshield_mode, settings.windshieldMode, onWindshieldChange)
             PanelButton(R.string.adjust_brightness, enabled = settings.windshieldMode, onClick = onAdjustBrightness)
         }
+    }
+}
+
+@Composable
+private fun Category(@StringRes title: Int, controls: @Composable () -> Unit) {
+    Column {
+        Text(
+            stringResource(title),
+            Modifier.padding(bottom = 8.dp).semantics { heading() },
+            color = HudGreen,
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        controls()
     }
 }
 
@@ -52,6 +73,7 @@ private fun PanelButton(@StringRes label: Int, enabled: Boolean = true, onClick:
             vibrate()
             onClick()
         },
+        modifier = Modifier.padding(vertical = 8.dp),
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(
             containerColor = HudGreen,

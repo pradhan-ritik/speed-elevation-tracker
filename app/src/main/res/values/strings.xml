@@ -12,6 +12,9 @@
     <string name="allow_location">Allow location</string>
     <string name="open_settings">Open settings</string>
     <string name="turn_on_location">Turn on location</string>
+    <string name="display">Display</string>
+    <string name="units">Units</string>
+    <string name="windshield">Windshield</string>
     <string name="show_speed">Show speed</string>
     <string name="show_elevation">Show elevation</string>
     <string name="show_time">Show time</string>
