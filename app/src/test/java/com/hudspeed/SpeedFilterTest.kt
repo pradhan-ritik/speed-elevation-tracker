@@ -8,15 +8,15 @@ class SpeedFilterTest {
     private val filter = SpeedFilter()
 
     @Test
-    fun showsZeroBelowTwoMph() {
-        assertEquals(0.0, filter.update(1.99), 0.0)
-        assertEquals(2.0, filter.update(2.0), 0.0)
+    fun showsZeroBelowHalfMph() {
+        assertEquals(0.0, filter.update(0.49), 0.0)
+        assertEquals(0.5, filter.update(0.5), 0.0)
     }
 
     @Test
     fun dropsToZeroImmediatelyWhenStopping() {
         filter.update(30.0)
-        assertEquals(0.0, filter.update(0.5), 0.0)
+        assertEquals(0.0, filter.update(0.4), 0.0)
     }
 
     @Test
