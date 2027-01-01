@@ -29,7 +29,9 @@ fun SettingsPanel(
     Column(modifier) {
         SettingRow(R.string.show_speed, settings.showSpeed) { onChange(settings.copy(showSpeed = it)) }
         SettingRow(R.string.show_elevation, settings.showElevation) { onChange(settings.copy(showElevation = it)) }
+        SettingRow(R.string.show_time, settings.showTime) { onChange(settings.copy(showTime = it)) }
         SettingRow(R.string.metric_units, settings.metricUnits) { onChange(settings.copy(metricUnits = it)) }
+        SettingRow(R.string.military_time, settings.militaryTime) { onChange(settings.copy(militaryTime = it)) }
         SettingRow(R.string.windshield_mode, settings.windshieldMode, onWindshieldChange)
     }
 }

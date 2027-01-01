@@ -15,14 +15,15 @@ import androidx.compose.ui.semantics.semantics
 
 private const val UNIT_SCALE = 0.22f
 private const val UNIT_GAP_SCALE = 0.06f
+private const val READOUT_GAP_SCALE = 0.3f
 private const val REFERENCE_SIZE = 100f
 
-/**
- * Draws [value] as large as fits. [widestValue] sets a fixed width, and digits are right-aligned
- * inside it so they never move.
- */
+/** [widestValue] sets a fixed width, and digits are right-aligned inside it so they never move. */
+data class Readout(val value: String, val unit: String, val widestValue: String)
+
+/** Draws [readouts] side by side at one shared size, as large as fits. */
 @Composable
-fun Readout(value: String, unit: String, widestValue: String, modifier: Modifier = Modifier) {
+fun ReadoutRow(readouts: List<Readout>, modifier: Modifier = Modifier) {
     val paint = remember {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = HudGreen.toArgb()
@@ -30,21 +31,32 @@ fun Readout(value: String, unit: String, widestValue: String, modifier: Modifier
             fontFeatureSettings = "tnum"
         }
     }
-    Canvas(modifier.semantics { contentDescription = "$value $unit" }) {
+    val description = readouts.joinToString { "${it.value} ${it.unit}".trim() }
+    Canvas(modifier.semantics { contentDescription = description }) {
         paint.textSize = REFERENCE_SIZE
         val digitBounds = Rect().also { paint.getTextBounds("8", 0, 1, it) }
-        val valueWidth = paint.measureText(widestValue)
-        val gap = REFERENCE_SIZE * UNIT_GAP_SCALE
-        val totalWidth = valueWidth + gap + paint.measureText(unit) * UNIT_SCALE
+        val unitGap = REFERENCE_SIZE * UNIT_GAP_SCALE
+        val readoutGap = REFERENCE_SIZE * READOUT_GAP_SCALE
+        val valueWidths = readouts.map { paint.measureText(it.widestValue) }
+        val unitWidths = readouts.map {
+            if (it.unit.isEmpty()) 0f else unitGap + paint.measureText(it.unit) * UNIT_SCALE
+        }
+        val totalWidth = valueWidths.sum() + unitWidths.sum() + readoutGap * (readouts.size - 1)
         val scale = minOf(size.width / totalWidth, size.height / digitBounds.height())
 
-        val valueRight = (size.width - totalWidth * scale) / 2 + valueWidth * scale
         val baseline = (size.height + digitBounds.height() * scale) / 2
+        var left = (size.width - totalWidth * scale) / 2
         drawIntoCanvas { canvas ->
-            paint.textSize = REFERENCE_SIZE * scale
-            canvas.nativeCanvas.drawText(value, valueRight - paint.measureText(value), baseline, paint)
-            paint.textSize = REFERENCE_SIZE * scale * UNIT_SCALE
-            canvas.nativeCanvas.drawText(unit, valueRight + gap * scale, baseline, paint)
+            readouts.forEachIndexed { index, readout ->
+                val valueRight = left + valueWidths[index] * scale
+                paint.textSize = REFERENCE_SIZE * scale
+                canvas.nativeCanvas.drawText(
+                    readout.value, valueRight - paint.measureText(readout.value), baseline, paint,
+                )
+                paint.textSize = REFERENCE_SIZE * scale * UNIT_SCALE
+                canvas.nativeCanvas.drawText(readout.unit, valueRight + unitGap * scale, baseline, paint)
+                left = valueRight + (unitWidths[index] + readoutGap) * scale
+            }
         }
     }
 }
