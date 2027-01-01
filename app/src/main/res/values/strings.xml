@@ -2,6 +2,8 @@
     <string name="app_name">HUD Speed</string>
     <string name="mph">mph</string>
     <string name="ft">ft</string>
+    <string name="kmh">km/h</string>
+    <string name="m">m</string>
     <string name="permission_denied">Location permission is needed</string>
     <string name="approximate_only">Precise location is needed</string>
     <string name="location_off">Location is turned off</string>
@@ -10,5 +12,6 @@
     <string name="turn_on_location">Turn on location</string>
     <string name="show_speed">Show speed</string>
     <string name="show_elevation">Show elevation</string>
+    <string name="metric_units">Metric units</string>
     <string name="windshield_mode">Windshield mode</string>
 </resources>
