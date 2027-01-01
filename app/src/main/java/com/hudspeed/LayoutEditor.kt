@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.systemGestureExclusion
@@ -41,6 +42,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import java.time.LocalTime
+
+private val HANDLE_SIZE = 32.dp
+/** How far around the handle a touch still counts, since fingers are imprecise. */
+private val HANDLE_REACH = 16.dp
 
 /** Shows the screen slightly smaller, so the buttons beside it never cover an item. */
 @Composable
@@ -132,13 +137,14 @@ private fun EditableItems(
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .size(40.dp)
+                    .offset(HANDLE_REACH, -HANDLE_REACH)
+                    .size(HANDLE_SIZE + HANDLE_REACH * 2)
                     .dragFrom(placement, onStart = { onSelect(item) }) { start, drag ->
                         onPlace(item, start.resizeBy(drag.x / screen.width, drag.y / screen.height, ratio))
                     },
-                contentAlignment = Alignment.TopEnd,
+                contentAlignment = Alignment.Center,
             ) {
-                Box(Modifier.size(20.dp).background(HudGreen).border(2.dp, Color.Black))
+                Box(Modifier.size(HANDLE_SIZE).background(HudGreen).border(2.dp, Color.Black))
             }
         }
     }
