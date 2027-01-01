@@ -73,13 +73,15 @@ private fun Readouts(readings: HudReadings, time: LocalTime, settings: HudSettin
                 Modifier.weight(0.64f).fillMaxWidth(),
             )
         }
-        ReadoutRow(
-            listOfNotNull(
-                timeReadout(time, settings.militaryTime),
-                if (settings.showElevation) elevationReadout(readings, settings.metricUnits) else null,
-            ),
-            Modifier.weight(0.36f).fillMaxWidth(),
-        )
+        if (settings.showTime || settings.showElevation) {
+            ReadoutRow(
+                listOfNotNull(
+                    if (settings.showTime) timeReadout(time, settings.militaryTime) else null,
+                    if (settings.showElevation) elevationReadout(readings, settings.metricUnits) else null,
+                ),
+                Modifier.weight(0.36f).fillMaxWidth(),
+            )
+        }
     }
 }
 
