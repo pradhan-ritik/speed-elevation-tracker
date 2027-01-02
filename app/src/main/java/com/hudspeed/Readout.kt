@@ -6,6 +6,7 @@ import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -17,7 +18,6 @@ private const val UNIT_GAP_SCALE = 0.06f
 private const val REFERENCE_SIZE = 100f
 
 private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-    color = HudGreen.toArgb()
     typeface = Typeface.DEFAULT_BOLD
     fontFeatureSettings = "tnum"
 }
@@ -41,11 +41,12 @@ data class Readout(val value: String, val unit: String, val widestValue: String)
 
 /** Draws [readout] with digits that fill the height. The width should match its aspect ratio. */
 @Composable
-fun ReadoutText(readout: Readout, modifier: Modifier = Modifier) {
+fun ReadoutText(readout: Readout, color: Color, modifier: Modifier = Modifier) {
     val description = "${readout.value} ${readout.unit}".trim()
     Canvas(modifier.semantics { contentDescription = description }) {
         val textSize = size.height * REFERENCE_SIZE / referenceDigitHeight
         drawIntoCanvas { canvas ->
+            paint.color = color.toArgb()
             paint.textSize = textSize
             val valueRight = paint.measureText(readout.widestValue)
             canvas.nativeCanvas.drawText(

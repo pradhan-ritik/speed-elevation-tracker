@@ -29,7 +29,7 @@ fun SettingsPanel(
     settings: HudSettings,
     onChange: (HudSettings) -> Unit,
     onWindshieldChange: (Boolean) -> Unit,
-    onEditPositions: () -> Unit,
+    onEditDisplay: () -> Unit,
     onAdjustBrightness: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -38,7 +38,7 @@ fun SettingsPanel(
             SettingRow(R.string.show_speed, settings.showSpeed) { onChange(settings.copy(showSpeed = it)) }
             SettingRow(R.string.show_elevation, settings.showElevation) { onChange(settings.copy(showElevation = it)) }
             SettingRow(R.string.show_time, settings.showTime) { onChange(settings.copy(showTime = it)) }
-            PanelButton(R.string.edit_positions, onClick = onEditPositions)
+            PanelButton(R.string.edit_display, onClick = onEditDisplay)
         }
         Category(R.string.units) {
             SettingRow(R.string.metric_units, settings.metricUnits) { onChange(settings.copy(metricUnits = it)) }

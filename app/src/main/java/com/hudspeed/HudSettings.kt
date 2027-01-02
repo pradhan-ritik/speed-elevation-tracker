@@ -12,6 +12,7 @@ private const val MILITARY_TIME = "military_time"
 private const val LOCKED_ORIENTATION = "locked_orientation"
 private const val WINDSHIELD_BRIGHTNESS = "windshield_brightness"
 private const val LAYOUT_PREFIX = "layout_"
+private const val COLOR_PREFIX = "color_"
 
 data class HudSettings(
     val showSpeed: Boolean = true,
@@ -25,8 +26,11 @@ data class HudSettings(
     val windshieldBrightness: Int = FULL_BRIGHTNESS,
     /** The driver's saved positions, or empty to lay the items out automatically. */
     val layout: Map<HudItem, Placement> = emptyMap(),
+    val colors: Map<HudItem, HudColor> = emptyMap(),
 ) {
     val windshieldMode: Boolean get() = lockedOrientation != null
+
+    fun colorOf(item: HudItem): HudColor = colors[item] ?: HudColor.GREEN
 
     fun isShown(item: HudItem): Boolean = when (item) {
         HudItem.SPEED -> showSpeed
@@ -54,6 +58,9 @@ fun SharedPreferences.loadHudSettings(): HudSettings {
         layout = HudItem.entries.mapNotNull { item ->
             getString(layoutKey(item), null)?.let(::decodePlacement)?.let { item to it }
         }.toMap(),
+        colors = HudItem.entries.mapNotNull { item ->
+            getString(colorKey(item), null)?.let(::hudColorNamed)?.let { item to it }
+        }.toMap(),
     )
 }
 
@@ -69,7 +76,12 @@ fun SharedPreferences.saveHudSettings(settings: HudSettings) = edit {
         putInt(LOCKED_ORIENTATION, settings.lockedOrientation)
     }
     putInt(WINDSHIELD_BRIGHTNESS, settings.windshieldBrightness)
-    HudItem.entries.forEach { putString(layoutKey(it), settings.layout[it]?.encode()) }
+    HudItem.entries.forEach {
+        putString(layoutKey(it), settings.layout[it]?.encode())
+        putString(colorKey(it), settings.colors[it]?.name)
+    }
 }
 
 private fun layoutKey(item: HudItem) = LAYOUT_PREFIX + item.name.lowercase(Locale.ROOT)
+
+private fun colorKey(item: HudItem) = COLOR_PREFIX + item.name.lowercase(Locale.ROOT)

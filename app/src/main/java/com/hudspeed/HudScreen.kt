@@ -30,9 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalTime
 
-val HudGreen = Color(0xFF00FF00)
-
-private enum class Editor { POSITIONS, BRIGHTNESS }
+private enum class Editor { DISPLAY, BRIGHTNESS }
 
 @Composable
 fun HudScreen(
@@ -56,7 +54,7 @@ fun HudScreen(
         }
         val cancel = { editor = null }
         when (editor) {
-            Editor.POSITIONS -> LayoutEditor(readings, time, settings, save, cancel, editorModifier)
+            Editor.DISPLAY -> LayoutEditor(readings, time, settings, save, cancel, editorModifier)
             Editor.BRIGHTNESS ->
                 BrightnessEditor(readings, time, settings, onSettingsPreview, save, cancel, editorModifier)
             null -> Unit
@@ -76,7 +74,7 @@ fun HudScreen(
                 settings,
                 onSettingsChange,
                 onWindshieldChange,
-                onEditPositions = { editor = Editor.POSITIONS },
+                onEditDisplay = { editor = Editor.DISPLAY },
                 onAdjustBrightness = { editor = Editor.BRIGHTNESS },
                 Modifier.padding(horizontal = 32.dp, vertical = 16.dp),
             )
@@ -90,7 +88,7 @@ fun Readouts(readings: HudReadings, time: LocalTime, settings: HudSettings, modi
         val readouts = hudReadouts(readings, time, settings)
         val ratios = readouts.ratios(screenShape = maxWidth / maxHeight)
         HudItems(settings.placements(ratios), ratios, Modifier.fillMaxSize()) { item, itemModifier ->
-            ReadoutText(readouts.getValue(item), itemModifier)
+            ReadoutText(readouts.getValue(item), settings.colorOf(item).color, itemModifier)
         }
     }
 }
