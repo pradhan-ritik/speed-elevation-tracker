@@ -58,13 +58,16 @@ fun LayoutEditor(
             onCancel = onCancel,
             buttons = {
                 EditorButton(stringResource(R.string.reset)) {
-                    draft = settings.copy(layout = emptyMap())
+                    draft = settings.copy(layout = emptyMap(), colors = emptyMap())
                     selected = null
                 }
                 selected?.let { item ->
                     EditorButton(stringResource(R.string.hide)) {
                         draft = fixedDraft.hide(item)
                         selected = null
+                    }
+                    EditorButton(stringResource(R.string.color)) {
+                        draft = draft.copy(colors = draft.colors + (item to draft.colorOf(item).next()))
                     }
                 }
             },
@@ -73,6 +76,7 @@ fun LayoutEditor(
                 readouts = readouts,
                 placements = placements,
                 ratios = ratios,
+                colorOf = draft::colorOf,
                 selected = selected,
                 onSelect = { selected = it },
                 onPlace = { item, placement ->
@@ -89,6 +93,7 @@ private fun EditableItems(
     readouts: Map<HudItem, Readout>,
     placements: Map<HudItem, Placement>,
     ratios: Map<HudItem, Float>,
+    colorOf: (HudItem) -> HudColor,
     selected: HudItem?,
     onSelect: (HudItem?) -> Unit,
     onPlace: (HudItem, Placement) -> Unit,
@@ -115,7 +120,7 @@ private fun EditableItems(
                     onPlace(item, start.moveBy(drag.x / screen.width, drag.y / screen.height, ratio))
                 },
         ) {
-            ReadoutText(readouts.getValue(item), Modifier.fillMaxSize())
+            ReadoutText(readouts.getValue(item), colorOf(item).color, Modifier.fillMaxSize())
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
